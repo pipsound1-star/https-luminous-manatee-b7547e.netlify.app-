@@ -6,21 +6,23 @@
 //                         (several ids can be separated by commas)
 
 const ROOMS = {
-  "entrance-men": "חדר שירותים קומת כניסה – גברים",
-  "entrance-women": "חדר שירותים קומת כניסה – נשים",
-  "entrance-accessible": "חדר שירותים קומת כניסה – נגישות",
-  "minus1-men": "חדר שירותים קומה מינוס 1 – גברים",
-  "minus1-women": "חדר שירותים קומה מינוס 1 – נשים",
-  "minus1-accessible": "חדר שירותים קומה מינוס 1 – נגישות",
+  "entrance-men": "חדר שירותים גברים – קומת כניסה",
+  "entrance-women": "חדר שירותים נשים – קומת כניסה",
+  "entrance-accessible": "חדר שירותים נגיש – קומת כניסה",
+  "minus1-men": "חדר שירותים גברים – קומה מינוס 1",
+  "minus1-women": "חדר שירותים נשים – קומה מינוס 1",
+  "minus1-accessible": "חדר שירותים נגיש – קומה מינוס 1",
 };
 
 const ISSUES = [
-  "חסר סבון ידיים",
-  "חסר נייר טואלט",
-  "חסר נייר ידיים",
-  "פח מלא",
-  "כיור סתום",
-  "שירותים מלוכלכים",
+  "חוסר סבון ידיים",
+  "חוסר נייר טואלט",
+  "חוסר מגבות נייר",
+  "פח אשפה מלא",
+  "ניקיון מראות / כיורים",
+  "ניקיון אסלות",
+  "תקלה טכנית",
+  "ניקיון רצפות",
 ];
 
 function reply(statusCode, obj) {
@@ -44,8 +46,10 @@ exports.handler = async (event) => {
   if (!roomName) return reply(400, { ok: false, error: "unknown room" });
 
   const issues = Array.isArray(data.issues) ? data.issues.filter((i) => ISSUES.includes(i)) : [];
+  const RATINGS=["גרוע מאוד 😡","לא טוב 🙁","בסדר 😐","טוב 🙂","מצוין 😍"];
+  const rating = RATINGS.includes(data.rating) ? data.rating : "";
   const note = typeof data.note === "string" ? data.note.trim().slice(0, 1000) : "";
-  if (!issues.length && !note) return reply(400, { ok: false, error: "empty report" });
+  if (!issues.length && !note && !rating) return reply(400, { ok: false, error: "empty report" });
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatIds = (process.env.TELEGRAM_CHAT_ID || "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -59,8 +63,9 @@ exports.handler = async (event) => {
   }).format(new Date());
 
   const lines = ["🚻 דיווח חדש מחדר שירותים", "📍 " + roomName, "🕐 " + time, ""];
-  if (issues.length) lines.push("בעיות שסומנו:", ...issues.map((i) => "• " + i), "");
-  if (note) lines.push("הערה / תגובה / תלונה:", note);
+  if (issues.length) lines.push("דורש טיפול מידי:", ...issues.map((i) => "• " + i), "");
+  if (rating) lines.push("שביעות רצון: " + rating, "");
+  if (note) lines.push("הערות נוספות:", note);
   const text = lines.join("\n");
 
   try {
@@ -80,6 +85,14 @@ exports.handler = async (event) => {
     console.error("Telegram request failed", err);
     return reply(502, { ok: false, error: "telegram failed" });
   }
+
+  // Save an anonymous event for the statistics page (never blocks the report).
+  try {
+    const { getStore } = await import("@netlify/blobs");
+    const store = getStore({ name: "reports", consistency: "strong" });
+    const key = "events/" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+    await store.setJSON(key, { room: data.room, roomName, issues, rating, at: new Date().toISOString() });
+  } catch (err) { console.error("Stats save failed", err); }
 
   return reply(200, { ok: true });
 };
