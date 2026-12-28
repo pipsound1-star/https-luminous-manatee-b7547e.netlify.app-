@@ -34,9 +34,10 @@ textarea:focus{outline:none;border-color:#14649e}
 .status{text-align:center;min-height:1.6em;margin:16px 0 0;font-weight:bold;line-height:1.5}
 .status.ok{color:#3d7a1e}
 .status.err{color:#b3261e}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.hp{position:absolute;right:-9999px;width:1px;height:1px;opacity:0;overflow:hidden}
 @media(max-width:480px){.rooms{grid-template-columns:1fr}.note-row{flex-direction:row}.send-btn{padding:0 18px}h1{font-size:1.35rem}}
 h2{text-align:center}
+html,body{overflow-x:hidden;max-width:100%}
 </style>
 </head>
 <body>
