@@ -88,7 +88,8 @@ exports.handler = async (event) => {
 
   // Save an anonymous event for the statistics page (never blocks the report).
   try {
-    const { getStore } = await import("@netlify/blobs");
+    const { getStore, connectLambda } = await import("@netlify/blobs");
+    if (connectLambda) connectLambda(event);
     const store = getStore({ name: "reports", consistency: "strong" });
     const key = "events/" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
     await store.setJSON(key, { room: data.room, roomName, issues, rating, at: new Date().toISOString() });

@@ -6,9 +6,10 @@ const ROOMS = {
   "minus1-women": "חדר שירותים נשים – קומה מינוס 1",
   "minus1-accessible": "חדר שירותים נגיש – קומה מינוס 1",
 };
-exports.handler = async () => {
+exports.handler = async (event) => {
   try {
-    const { getStore } = await import("@netlify/blobs");
+    const { getStore, connectLambda } = await import("@netlify/blobs");
+    if (connectLambda) connectLambda(event);
     const store = getStore({ name: "reports", consistency: "strong" });
     const { blobs } = await store.list({ prefix: "events/" });
     const rooms = {};
