@@ -25,19 +25,12 @@ const ISSUES = [
   "ניקיון רצפות",
 ];
 
-function reply(statusCode, obj) {
-  return {
-    statusCode,
-    headers: { "Content-Type": "application/json; charset=utf-8" },
-    body: JSON.stringify(obj),
-  };
-}
+function reply(statusCode, obj) { return new Response(JSON.stringify(obj), { status: statusCode, headers: { "Content-Type": "application/json; charset=utf-8" } }); }
 
-exports.handler = async (event) => {
-  if (event.httpMethod !== "POST") return reply(405, { ok: false, error: "method not allowed" });
-
+export default async (req, context) => { const event = {};
+  if (req.method !== "POST") return reply(405, { ok: false, error: "method not allowed" });
   let data;
-  try { data = JSON.parse(event.body || "{}"); }
+  try { data = await req.json(); }
   catch { return reply(400, { ok: false, error: "bad json" }); }
 
   if (data.website) return reply(200, { ok: true }); // honeypot: silently drop bots

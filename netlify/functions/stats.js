@@ -6,7 +6,7 @@ const ROOMS = {
   "minus1-women": "חדר שירותים נשים – קומה מינוס 1",
   "minus1-accessible": "חדר שירותים נגיש – קומה מינוס 1",
 };
-exports.handler = async (event) => {
+export default async (req, context) => { const event={};
   try {
     const { getStore, connectLambda } = await import("@netlify/blobs");
     if (connectLambda) connectLambda(event);
@@ -21,10 +21,9 @@ exports.handler = async (event) => {
       if (e.rating) r.ratings[e.rating] = (r.ratings[e.rating] || 0) + 1;
       for (const i of e.issues || []) r.issues[i] = (r.issues[i] || 0) + 1;
     }
-    return { statusCode: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
-      body: JSON.stringify({ rooms, updated: new Date().toISOString() }) };
+    return new Response(JSON.stringify({ rooms, updated: new Date().toISOString() }), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("Stats read failed", err);
-    return { statusCode: 500, headers: { "Content-Type": "application/json; charset=utf-8" }, body: JSON.stringify({ ok: false }) };
+    return new Response(JSON.stringify({ ok: false, error: String(err && err.message || err) }), { status: 500, headers: { "Content-Type": "application/json; charset=utf-8" } });
   }
 };
