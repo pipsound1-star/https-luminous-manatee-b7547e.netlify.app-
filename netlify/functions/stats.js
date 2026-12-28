@@ -8,8 +8,7 @@ const ROOMS = {
 };
 export default async (req, context) => { const event={};
   try {
-    const { getStore, connectLambda } = await import("@netlify/blobs");
-    if (connectLambda) connectLambda(event);
+    const { getStore } = await import("@netlify/blobs");
     const store = getStore({ name: "reports", consistency: "strong" });
     const { blobs } = await store.list({ prefix: "events/" });
     const rooms = {};
