@@ -7,7 +7,7 @@ h1{text-align:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,mi
 .big{font-size:2rem;font-weight:bold;color:#14649e}.row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eef2f5}
 #msg{text-align:center}h2{text-align:center}
 html,body{overflow-x:hidden;max-width:100%}
-</style></head><body>
+iframe#nl-badge-frame{display:none!important}</style></head><body>
 <h1>סטטיסטיקת דיווחי שירותים</h1><p id="msg">טוען…</p><div class="grid" id="grid"></div>
 <script>
 fetch("/.netlify/functions/stats").then(r=>r.json()).then(d=>{
